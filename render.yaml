@@ -1,0 +1,27 @@
+databases:
+  - name: mediscan-db
+    plan: free
+    databaseName: mediscan
+    user: mediscan
+
+services:
+  - type: web
+    name: mediscan-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mediscan-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-6.2-astra
+      - key: MAX_UPLOAD_MB
+        value: "15"
